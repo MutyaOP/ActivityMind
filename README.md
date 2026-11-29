@@ -57,6 +57,18 @@
 
 ![Sequence](diagrams/04-sequence.png)
 
+### 5. ER диаграммасы
+
+![ER](diagrams/05-er.png)
+
+Деректер қоры: [db/schema.sql](db/schema.sql), [db/queries.sql](db/queries.sql) (SQLite 3). Іске қосу: `sqlite3 activitymind.db < db/schema.sql` немесе `python db/run_db.py`.
+
+### 6. Архитектура (C4)
+
+![Context](diagrams/05-c4-context.png)
+
+![Container](diagrams/05-c4-container.png)
+
 ## Курстық жоба (ЕГЖ): «Талаптан прототипке дейін»
 
 ActivityMind — жеке өнімділікті бақылау веб-платформасы: тапсырмалар, фокус-таймер, әдеттер,
@@ -83,7 +95,9 @@ Python Desktop Agent (Windows, SQLite буфер), Python AI Analyzer (Flask, pa
 | `ActivityMind.cmd` | Қосымшаны бір рет басып іске қосу (`-wifi` — Wi-Fi желісі үшін, `-stop` — тоқтату) |
 | `src/` | Қосымшаның коды: Laravel веб-платформасы, `ai-module/`, `desktop-agent/`, `docs/` ([README](src/README.md)) |
 
-### Диаграммалар
+### Тек ЕГЖ-ға тән диаграммалар
+
+ER және C4 диаграммалары зертханалық 05-er, 05-c4-context, 05-c4-container файлдарымен ортақ.
 
 1. `01_use_case` — 4 актор, 16 прецедент, «include»/«extend», актор мұрагерлігі
 2. `02_activity_focus_session` — тапсырма → таймер → статистика → ұсыныс (3 жолақ)
@@ -91,9 +105,7 @@ Python Desktop Agent (Windows, SQLite буфер), Python AI Analyzer (Flask, pa
 4. `04_class` — 18 класс/интерфейс, мұрагерлік, композиция, агрегация, еселіктер
 5. `05_sequence_agent_sync` — «қиын жер»: идемпотентті қабылдау, желі үзілгенде қайталау
 6. `06_sequence_recommendations` — ұсыныстар генерациясы (opt AI, loop)
-7. `07_er` — 10 сущность, 3NF, 1:N байланыстар
-8. `08_c4_context`, `09_c4_containers` — C4 1 және 2 деңгейлері
-9. `10_solid_strategy` — SOLID бұзылуы «дейін / кейін»
+7. `10_solid_strategy` — SOLID бұзылуы «дейін / кейін»
 
 ### Іске қосу
 
