@@ -49,6 +49,8 @@
 
 ![Class](diagrams/02-class.png)
 
+Диаграммада Strategy үлгісі көрсетілген: RecommendationService ережелерді RecommendationRule интерфейсі арқылы қолданады. Код: [code/Recommendations](code/Recommendations).
+
 ### 3. Activity: Өнімділік есебін құру және AI-ұсыныстарын алу
 
 ![Activity](diagrams/03-activity.png)
@@ -69,6 +71,40 @@
 
 ![Container](diagrams/05-c4-container.png)
 
+### 7. Интерфейс (Figma)
+
+Figma прототипі: https://www.figma.com/design/IZf6DrsXhpg79G7nzP3jX3 (Present режимінде экрандар арасындағы өтулер жұмыс істейді; өтулердің сипаттамасы — [prototype.txt](prototype.txt)). Файлда «Прототип» беті (11 экран) және «Design System» беті (түстер, типографика, батырмалар, формалар, карточкалар) бар.
+
+Экрандар [diagrams/ui](diagrams/ui) папкасында:
+
+| Файл | Экран |
+|---|---|
+| [01-login.png](diagrams/ui/01-login.png) | Кіру |
+| [02-register.png](diagrams/ui/02-register.png) | Тіркелу |
+| [03-dashboard.png](diagrams/ui/03-dashboard.png) | Бақылау тақтасы |
+| [04-tasks.png](diagrams/ui/04-tasks.png) | Тапсырмалар |
+| [05-timer.png](diagrams/ui/05-timer.png) | Таймер |
+| [06-habits.png](diagrams/ui/06-habits.png) | Әдеттер |
+| [07-analytics.png](diagrams/ui/07-analytics.png) | Аналитика |
+| [08-recommendations.png](diagrams/ui/08-recommendations.png) | Ұсыныстар |
+| [09-devices.png](diagrams/ui/09-devices.png) | Құрылғылар (Desktop Agent) |
+| [10-profile.png](diagrams/ui/10-profile.png) | Профиль |
+| [11-admin-dashboard.png](diagrams/ui/11-admin-dashboard.png) | Әкімші: статистика |
+| [12-admin-users.png](diagrams/ui/12-admin-users.png) | Әкімші: пайдаланушылар |
+| [13-mobile-dashboard.png](diagrams/ui/13-mobile-dashboard.png) | Мобильді көрініс |
+| [14-settings.png](diagrams/ui/14-settings.png) | Баптаулар (тақырып, тіл) |
+| [15-activity.png](diagrams/ui/15-activity.png) | Белсенділік |
+| [00-design-system.png](diagrams/ui/00-design-system.png) | Дизайн-жүйе |
+
+![Кіру](diagrams/ui/01-login.png)
+
+![Бақылау тақтасы](diagrams/ui/03-dashboard.png)
+
+### 8. Сапа, қауіпсіздік және тестілеу
+
+- [docs/quality.md](docs/quality.md) — Strategy үлгісі және SOLID, STRIDE қауіптер моделі (6 қауіп және қорғаныс шаралары), өлшенетін өнімділік талаптары.
+- [docs/tests.md](docs/tests.md) — 18 тест жағдайы (9 негативті), экран атаулары diagrams/ui файлдарымен сәйкес.
+
 ## Курстық жоба (ЕГЖ): «Талаптан прототипке дейін»
 
 ActivityMind — жеке өнімділікті бақылау веб-платформасы: тапсырмалар, фокус-таймер, әдеттер,
@@ -82,13 +118,14 @@ Python Desktop Agent (Windows, SQLite буфер), Python AI Analyzer (Flask, pa
 | Жол | Мазмұны |
 |---|---|
 | `report.docx` | Есеп (қазақ тілінде, Times New Roman 14) |
-| `diagrams/*.drawio` | Диаграммалардың бастапқы файлдары (draw.io-да ашылады) |
-| `diagrams/png/*.png` | Диаграммалардың суреттері |
+| `diagrams/01…05-*` | Зертханалық диаграммалар (жоғарыдағы 1–6 бөлімдер), ЕГЖ-да да қолданылады |
+| `diagrams/*_*.drawio`, `diagrams/png/` | Тек ЕГЖ-ға тән диаграммалар (төменде) |
+| `diagrams/ui/*.png` | 15 экран + дизайн-жүйе (7-бөлім) |
+| `docs/quality.md`, `docs/tests.md` | Сапа, STRIDE, тест жағдайлары (8-бөлім) |
 | `db/schema.sql` | 10 кесте, 3NF, шектеулер, индекстер, әр кестеде 5–11 жазба |
 | `db/queries.sql` | 8 сұрау (JOIN, GROUP BY, терезе функциясы, идемпотентті INSERT) |
 | `db/run_db.py`, `db/results.txt` | SQLite-та іске қосу скрипті және нәтижелер |
 | `prototype.txt` | Figma сілтемесі және импорт нұсқаулығы |
-| `prototype/screens/*.png` | 15 экран (баптаулар мен белсенділік қоса) + дизайн-жүйе |
 | `prototype/design-system.html` | Мини дизайн-жүйе (токендер, компоненттер) |
 | `code/Recommendations/` | SOLID түзетуі: Strategy үлгісінің PHP қаңқасы + unit-тест |
 | `usability_form.docx` | Юзабилити-тест бланкі (2 қатысушы: бақылаушы парағы + SUS) |
