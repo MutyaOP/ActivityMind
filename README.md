@@ -19,7 +19,7 @@ Python Desktop Agent (Windows, SQLite буфер), Python AI Analyzer (Flask, pa
 | `db/queries.sql` | 8 сұрау (JOIN, GROUP BY, терезе функциясы, идемпотентті INSERT) |
 | `db/run_db.py`, `db/results.txt` | SQLite-та іске қосу скрипті және нәтижелер |
 | `prototype.txt` | Figma сілтемесі және импорт нұсқаулығы |
-| `prototype/screens/*.png` | 13 экран + дизайн-жүйе |
+| `prototype/screens/*.png` | 15 экран (баптаулар мен белсенділік қоса) + дизайн-жүйе |
 | `prototype/design-system.html` | Мини дизайн-жүйе (токендер, компоненттер) |
 | `code/Recommendations/` | SOLID түзетуі: Strategy үлгісінің PHP қаңқасы + unit-тест |
 | `usability_form.docx` | Юзабилити-тест бланкі (2 қатысушы: бақылаушы парағы + SUS), `build_usability_form.py` құрастырады |

@@ -7,6 +7,7 @@ Chrome headless + DevTools Protocol (websocket-client) — қосымша дра
 """
 import base64
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -22,13 +23,14 @@ OUT = Path(__file__).parent / 'screens'
 OUT.mkdir(exist_ok=True)
 PORT = 9333
 
-USER = ('aigerim@demo.test', 'password')            # демо-пайдаланушы (тек жергілікті тест БД)
-ADMIN = ('admin@activitymind.local', 'password')     # AdminSeeder әдепкі тест тіркелгісі
+USER = ('aigerim@demo.test', os.environ.get('AM_USER_PASS', 'password'))            # демо-пайдаланушы (тек жергілікті тест БД)
+ADMIN = ('admin@activitymind.local', os.environ.get('AM_ADMIN_PASS', 'password'))     # AdminSeeder әдепкі тест тіркелгісі
 
 GUEST_PAGES = [('01_login', '/login'), ('02_register', '/register')]
 USER_PAGES = [('03_dashboard', '/dashboard'), ('04_tasks', '/tasks'), ('05_timer', '/timer'),
               ('06_habits', '/habits'), ('07_analytics', '/analytics'), ('08_recommendations', '/recommendations'),
-              ('09_devices', '/devices'), ('10_profile', '/profile')]
+              ('09_devices', '/devices'), ('10_profile', '/profile'),
+              ('14_settings', '/settings'), ('15_activity', '/activity')]
 ADMIN_PAGES = [('11_admin_dashboard', '/admin'), ('12_admin_users', '/admin/users')]
 
 
@@ -73,7 +75,7 @@ class Cdp:
         self.js(f"""(() => {{
             document.querySelector('input[name=email]').value = {json.dumps(email)};
             document.querySelector('input[name=password]').value = {json.dumps(password)};
-            document.querySelector('form').submit();
+            document.querySelector('input[name=email]').form.submit();
         }})()""")
         time.sleep(2.5)
 
