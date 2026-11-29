@@ -44,3 +44,10 @@ __pycache__/
 # Инструкции для ИИ-ассистентов (только локально)
 /CLAUDE.md
 /AGENTS.md
+
+# Служебные скрипты-генераторы (только локально)
+/build_report.py
+/build_usability_form.py
+/diagrams/build_diagrams.py
+/diagrams/export_png.ps1
+/prototype/capture_screens.py
