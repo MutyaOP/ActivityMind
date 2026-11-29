@@ -274,7 +274,7 @@ p('**Зерттеу объектісі** – жеке өнімділікті б�
   'бөлек қарастырылады.')
 p('Жұмыстың құрылымы: кіріспе, үш тарау (талдау, жобалау, прототип және сапа), қорытынды, пайдаланылған әдебиеттер '
   'тізімі және қосымшалар. Барлық диаграммалардың бастапқы файлдары (.drawio), SQL скрипттері, прототип экрандары '
-  'және код coursework/ папкасында орналасқан.')
+  'және код репозиторийдің түбірінде, ал қосымшаның өз коды src/ папкасында орналасқан.')
 
 # ================================================================ 1-ТАРАУ
 h1('1 ТАЛДАУ: ӨНІМ, ПАЙДАЛАНУШЫЛАР ЖӘНЕ ТАЛАПТАР')
@@ -574,7 +574,7 @@ p('«Дейін» скриншоттарын жобаның алдыңғы нұ�
 
 h2('3.3 SOLID: бұзылыстарды табу және түзету')
 p('Класс диаграммасы мен кодты талдау кезінде RecommendationService класында SOLID-тің үш қағидасының '
-  'бұзылысы табылды (app/Services/RecommendationService.php):')
+  'бұзылысы табылды (src/app/Services/RecommendationService.php):')
 bullets(['**SRP (жалғыз жауапкершілік)** – класс контекст жинайды, 12 ережені тексереді, AI-ды шақырады, кідірісті '
          'бақылайды және жазбаларды сақтайды; ruleCandidates() әдісі ≈140 жол.',
          '**OCP (ашықтық/жабықтық)** – жаңа ереже қосу үшін ruleCandidates() әдісінің өзін өзгерту керек; бұл бұрынғы '
@@ -588,7 +588,7 @@ figure(DIAG / '10_solid_strategy.png', 'SOLID түзетуі: дейін / ке�
     'интерфейсінің артында.',
     'Жаңа ереже қосу үшін енді тек жаңа класс жазып, оны контейнерде тіркеу жеткілікті (OCP). NullInsightProvider '
     '(Null Object үлгісі) AI өшірулі болғанда және тесттерде қолданылады (DIP).'])
-p('Strategy үлгісінің код қаңқасы coursework/code/Recommendations/ папкасында (Contracts.php, Rules.php, '
+p('Strategy үлгісінің код қаңқасы code/Recommendations/ папкасында (Contracts.php, Rules.php, '
   'RecommendationService.php, InsightProviders.php, RulesTest.php). Негізгі бөлігі:')
 code('''interface RecommendationRule {
     public function key(): string;
@@ -729,7 +729,7 @@ for i, r in enumerate(refs, 1):
 # ================================================================ ҚОСЫМШАЛАР
 h1('ҚОСЫМШАЛАР')
 h2('А қосымшасы. Жоба файлдарының құрылымы')
-code('''coursework/
+code('''ActivityMind/ (репозиторий түбірі)
 ├─ report.docx               – осы есеп
 ├─ README.md                 – сипаттама және іске қосу
 ├─ prototype.txt             – Figma сілтемесі
@@ -737,7 +737,9 @@ code('''coursework/
 ├─ db/schema.sql             – 10 кесте, шектеулер, тест деректері
 ├─ db/queries.sql            – 8 сұрау; run_db.py, results.txt
 ├─ prototype/                – screens/*.png, design-system.html, capture_screens.py
-└─ code/Recommendations/     – Strategy үлгісі (SOLID түзетуі) + unit-тест''', size=11)
+├─ code/Recommendations/     – Strategy үлгісі (SOLID түзетуі) + unit-тест
+├─ ActivityMind.cmd          – бәрін бір рет басып іске қосу
+└─ src/                      – қосымша коды: Laravel, ai-module/, desktop-agent/, docs/''', size=11)
 h2('Ә қосымшасы. queries.sql нәтижесінен үзінді (Q5, «қиын жер»)')
 res = (HERE / 'db' / 'results.txt').read_text(encoding='utf-8')
 q5 = res[res.find('Q5'):res.find('Q6')].rsplit('\n', 2)[0]

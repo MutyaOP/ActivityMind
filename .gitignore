@@ -9,18 +9,18 @@
 /.cursor/
 /.idea
 /.nova
-/.phpunit.cache
+/src/.phpunit.cache
 /.vscode
 /.zed
-/auth.json
-/node_modules
-/public/build
-/public/fonts-manifest.dev.json
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/vendor
+/src/auth.json
+/src/node_modules
+/src/public/build
+/src/public/fonts-manifest.dev.json
+/src/public/hot
+/src/public/storage
+/src/storage/*.key
+/src/storage/pail
+/src/vendor
 _ide_helper.php
 Homestead.json
 Homestead.yaml
@@ -33,8 +33,8 @@ __pycache__/
 *.pyc
 
 # Локальные данные агента: токен и буфер не коммитим
-/desktop-agent/config.ini
-/desktop-agent/buffer.db
+/src/desktop-agent/config.ini
+/src/desktop-agent/buffer.db
 
 # Локальные инструменты и временные файлы
 /.claude/

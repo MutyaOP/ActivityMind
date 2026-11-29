@@ -1,3 +1,3 @@
 @echo off
 rem ActivityMind: stop everything
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\stop.ps1" %*
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0src\scripts\stop.ps1" %*
