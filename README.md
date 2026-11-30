@@ -118,8 +118,8 @@ Python Desktop Agent (Windows, SQLite буфер), Python AI Analyzer (Flask, pa
 | Жол | Мазмұны |
 |---|---|
 | `report.docx` | Есеп (қазақ тілінде, Times New Roman 14) |
-| `diagrams/01…05-*` | Зертханалық диаграммалар (жоғарыдағы 1–6 бөлімдер), ЕГЖ-да да қолданылады |
-| `diagrams/*_*.drawio`, `diagrams/png/` | Тек ЕГЖ-ға тән диаграммалар (төменде) |
+| `diagrams/01…05-*` | Диаграммалар (жоғарыдағы 1–6 бөлімдер) |
+| `diagrams/05_*`, `06_*`, `10_*` | ЕГЖ диаграммалары (төменде) |
 | `diagrams/ui/*.png` | 15 экран + дизайн-жүйе (7-бөлім) |
 | `docs/quality.md`, `docs/tests.md` | Сапа, STRIDE, тест жағдайлары (8-бөлім) |
 | `db/schema.sql` | 10 кесте, 3NF, шектеулер, индекстер, әр кестеде 5–11 жазба |
@@ -132,17 +132,19 @@ Python Desktop Agent (Windows, SQLite буфер), Python AI Analyzer (Flask, pa
 | `ActivityMind.cmd` | Қосымшаны бір рет басып іске қосу (`-wifi` — Wi-Fi желісі үшін, `-stop` — тоқтату) |
 | `src/` | Қосымшаның коды: Laravel веб-платформасы, `ai-module/`, `desktop-agent/`, `docs/` ([README](src/README.md)) |
 
-### Тек ЕГЖ-ға тән диаграммалар
+### ЕГЖ диаграммалары
 
-ER және C4 диаграммалары зертханалық 05-er, 05-c4-context, 05-c4-container файлдарымен ортақ.
+#### Sequence: агент деректерін идемпотентті қабылдау («қиын жер»)
 
-1. `01_use_case` — 4 актор, 16 прецедент, «include»/«extend», актор мұрагерлігі
-2. `02_activity_focus_session` — тапсырма → таймер → статистика → ұсыныс (3 жолақ)
-3. `03_activity_agent_sync` — Desktop Agent: офлайн буфер және синхрондау (3 жолақ)
-4. `04_class` — 18 класс/интерфейс, мұрагерлік, композиция, агрегация, еселіктер
-5. `05_sequence_agent_sync` — «қиын жер»: идемпотентті қабылдау, желі үзілгенде қайталау
-6. `06_sequence_recommendations` — ұсыныстар генерациясы (opt AI, loop)
-7. `10_solid_strategy` — SOLID бұзылуы «дейін / кейін»
+![Agent sync](diagrams/05_sequence_agent_sync.png)
+
+#### Sequence: ұсыныстарды генерациялау
+
+![Recommendations](diagrams/06_sequence_recommendations.png)
+
+#### SOLID түзетуі: дейін / кейін (Strategy үлгісі)
+
+![SOLID Strategy](diagrams/10_solid_strategy.png)
 
 ### Іске қосу
 

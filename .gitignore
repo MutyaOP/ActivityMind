@@ -51,3 +51,6 @@ __pycache__/
 /diagrams/build_diagrams.py
 /diagrams/export_png.ps1
 /prototype/capture_screens.py
+
+# ЕГЖ-диаграммы (только для локальной сборки report.docx)
+/.local/
