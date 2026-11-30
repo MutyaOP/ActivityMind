@@ -117,7 +117,7 @@ Python Desktop Agent (Windows, SQLite буфер), Python AI Analyzer (Flask, pa
 
 | Жол | Мазмұны |
 |---|---|
-| `report.docx` | Есеп (қазақ тілінде, Times New Roman 14) |
+| `ЕГЖ 2 Муталипов Алихан.docx` | Есеп (қазақ тілінде, Times New Roman 14) |
 | `diagrams/01…05-*` | Диаграммалар (жоғарыдағы 1–6 бөлімдер) |
 | `diagrams/05_*`, `06_*`, `10_*` | ЕГЖ диаграммалары (төменде) |
 | `diagrams/ui/*.png` | 15 экран + дизайн-жүйе (7-бөлім) |
