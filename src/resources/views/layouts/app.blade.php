@@ -20,7 +20,7 @@
     $timerRunning = $user->timeEntries()->running()->exists();
     $isActive = fn (string $route) => request()->routeIs(\Illuminate\Support\Str::before($route, '.') . '*');
     $linkBase = 'group flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors';
-    $linkOn   = 'bg-surface-700 text-slate-100 shadow-glow';
+    $linkOn   = 'bg-surface-700 text-slate-100 shadow-glow ring-1 ring-inset ring-line';
     $linkOff  = 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100';
 @endphp
 <div x-data="{ open: false }" class="flex min-h-screen">
@@ -80,7 +80,7 @@
             </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-100" title="{{ __('Выйти') }}" aria-label="{{ __('Выйти') }}">
+                <button class="am-btn-ghost" title="{{ __('Выйти') }}" aria-label="{{ __('Выйти') }}">
                     <x-icon name="logout" class="h-4 w-4" />
                 </button>
             </form>
@@ -91,7 +91,7 @@
         {{-- Верхняя панель --}}
         <header class="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-white/[0.06] bg-surface-900 px-4 md:px-8">
             <div class="flex items-center gap-3">
-                <button @click="open = !open" class="grid h-8 w-8 place-items-center rounded-lg text-slate-300 hover:bg-white/[0.06] md:hidden" aria-label="{{ __('Меню') }}">
+                <button @click="open = !open" class="am-btn-ghost md:hidden" aria-label="{{ __('Меню') }}">
                     <x-icon name="menu" />
                 </button>
                 @isset($header)
@@ -109,7 +109,7 @@
                      class="mb-6 flex items-center gap-3 rounded-xl border border-white/[0.07] bg-surface-800 px-4 py-3 text-sm text-slate-200">
                     <x-icon name="tick" class="h-4 w-4 shrink-0 text-[#4cc38a]" />
                     <span class="flex-1">{{ session('status') }}</span>
-                    <button type="button" @click="show = false" class="grid h-6 w-6 place-items-center rounded text-slate-500 hover:text-slate-200" aria-label="{{ __('Закрыть') }}">
+                    <button type="button" @click="show = false" class="am-btn-ghost" aria-label="{{ __('Закрыть') }}">
                         <x-icon name="x" class="h-4 w-4" />
                     </button>
                 </div>

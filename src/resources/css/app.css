@@ -22,6 +22,7 @@
         --am-s-600: 44 44 47;    --am-s-700: 35 35 37;    --am-s-800: 25 25 27;   --am-s-900: 20 20 21;  --am-s-950: 15 15 16;
         --am-b-50: 253 246 236;  --am-b-100: 251 233 207; --am-b-200: 246 210 158; --am-b-300: 240 184 102; --am-b-400: 233 162 59;
         --am-w: 255 255 255;
+        --am-line: 112 112 118;  --am-red: 255 138 138;
         --am-glow: rgba(255, 255, 255, .10);
         --am-pop: rgba(0, 0, 0, .45);
     }
@@ -33,6 +34,7 @@
         --am-s-600: 228 228 231; --am-s-700: 239 239 241; --am-s-800: 255 255 255; --am-s-900: 246 246 247; --am-s-950: 238 238 240;
         --am-b-50: 77 45 13;     --am-b-100: 111 65 18;   --am-b-200: 146 86 18;  --am-b-300: 184 111 20; --am-b-400: 217 138 31;
         --am-w: 0 0 0;
+        --am-line: 134 134 140;  --am-red: 180 35 40;
         --am-glow: rgba(255, 255, 255, .08);
         --am-pop: rgba(0, 0, 0, .12);
     }
@@ -53,11 +55,12 @@
     .am-card-title{ @apply mb-4 flex items-center gap-2 text-[15px] font-medium text-slate-100; }
     .am-card-title > svg { @apply text-slate-500; }
 
-    /* Кнопки: главная — светлая с тёмным текстом, без градиента */
-    .am-btn       { @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-slate-100 px-4 text-sm font-medium text-surface-900 shadow-glow transition-[background-color,transform] hover:bg-white active:scale-[.98] disabled:opacity-50; }
-    .am-btn-ghost { @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-sm text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-slate-100; }
-    .am-btn-outline { @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-white/[0.08] bg-surface-700 px-4 text-sm font-medium text-slate-100 transition-colors hover:bg-surface-600; }
-    .am-btn-danger { @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-sm text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-300; }
+    /* Кнопки: главная — светлая с тёмным текстом, без градиента. У остальных виден контур (line):
+       его контраст с любым фоном страницы не ниже 3:1 в обеих темах. Опасное действие отличается красным текстом. */
+    .am-btn       { @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-slate-100 px-4 text-sm font-medium text-surface-900 shadow-glow transition-[background-color,transform] hover:bg-white active:scale-[.98] disabled:opacity-50; }
+    .am-btn-ghost { @apply inline-flex h-8 min-w-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface-700 px-2 text-sm text-slate-200 transition-colors hover:border-slate-400 hover:bg-surface-600 hover:text-slate-100; }
+    .am-btn-outline { @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line bg-surface-700 px-4 text-sm font-medium text-slate-100 transition-colors hover:border-slate-400 hover:bg-surface-600; }
+    .am-btn-danger { @apply inline-flex h-8 min-w-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface-700 px-2 text-sm text-danger transition-colors hover:border-danger hover:bg-danger/10; }
 
     /* Поля ввода */
     .am-input     { @apply h-9 w-full rounded-lg border border-white/[0.08] bg-surface-700 px-3 py-0 text-sm text-slate-100 placeholder-slate-500 transition-colors focus:border-brand-400/60 focus:ring-0; }
@@ -65,13 +68,13 @@
     select.am-input { @apply pr-8; }
     .am-input > option { @apply bg-surface-800; }
     .am-label     { @apply mb-2 block text-sm text-slate-400; }
-    .am-error     { @apply mt-2 text-sm text-red-400; }
+    .am-error     { @apply mt-2 text-sm text-danger; }
     .am-check     { @apply rounded border-white/20 bg-surface-700 text-brand-400 focus:ring-brand-400/40 focus:ring-offset-surface-900; }
 
     /* Вкладки: выбранная — ступень поверхности с бликом */
-    .am-tabs      { @apply inline-flex flex-wrap gap-1 rounded-xl border border-white/[0.07] bg-surface-800 p-1; }
-    .am-tab       { @apply rounded-lg px-3 py-1.5 text-sm text-slate-400 transition-colors hover:text-slate-100; }
-    .am-tab-active{ @apply bg-surface-600 text-slate-100 shadow-glow; }
+    .am-tabs      { @apply inline-flex flex-wrap gap-1 rounded-xl border border-line bg-surface-800 p-1; }
+    .am-tab       { @apply rounded-lg px-3 py-1.5 text-sm text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-slate-100; }
+    .am-tab-active{ @apply bg-surface-600 text-slate-100 shadow-glow ring-1 ring-inset ring-line; }
 
     /* Метки: тихие, по смыслу */
     .am-badge     { @apply inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs text-slate-300 ring-1 ring-inset ring-white/[0.08]; }
@@ -81,7 +84,7 @@
     .am-badge-sky    { @apply before:inline-block before:bg-slate-400; }
     .am-badge-green  { @apply before:inline-block before:bg-[#4cc38a]; }
     .am-badge-amber  { @apply before:inline-block before:bg-brand-400; }
-    .am-badge-rose   { @apply text-red-300 before:inline-block before:bg-[#e5484d]; }
+    .am-badge-rose   { @apply text-danger before:inline-block before:bg-[#e5484d]; }
     .am-badge-teal   { @apply before:inline-block before:bg-slate-500; }
 
     /* Прочее */

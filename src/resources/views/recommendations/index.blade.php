@@ -35,7 +35,7 @@
             </form>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             @if ($unread > 0)
                 <form method="POST" action="{{ route('recommendations.readAll') }}">
                     @csrf
@@ -52,8 +52,8 @@
     <div class="space-y-3">
         @forelse ($items as $rec)
             @php [$typeLabel, $typeStyle] = $types[$rec->type] ?? $types['other']; @endphp
-            <div class="am-card flex flex-wrap items-start justify-between gap-4 {{ $rec->is_read ? 'opacity-60' : 'border-white/[0.12]' }}">
-                <div class="min-w-0 flex-1">
+            <div class="am-card flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between {{ $rec->is_read ? 'opacity-60' : 'border-white/[0.12]' }}">
+                <div class="min-w-0 sm:flex-1">
                     <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
                         <span class="{{ $typeStyle }}">{{ $typeLabel }}</span>
                         <span class="text-slate-500">{{ $sources[$rec->source] ?? $rec->source }}</span>

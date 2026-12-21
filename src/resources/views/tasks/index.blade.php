@@ -66,8 +66,8 @@
                 $overdue = ! $done && $task->due_date && $task->due_date->toDateString() < $todayKey;
                 $spent = (int) $task->time_entries_sum_duration_sec;
             @endphp
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.05] px-5 py-4 transition last:border-0 hover:bg-white/[0.02]">
-                <div class="min-w-0 flex-1">
+            <div class="flex flex-col gap-3 border-b border-white/[0.05] px-5 py-4 sm:flex-row sm:items-center sm:justify-between transition last:border-0 hover:bg-white/[0.02]">
+                <div class="min-w-0 sm:flex-1">
                     <div class="truncate font-medium {{ $done ? 'text-slate-500 line-through' : '' }}">{{ $task->title }}</div>
                     <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
                         <span class="{{ $statusStyles[$task->status] }}">{{ $statusLabels[$task->status] }}</span>
@@ -76,7 +76,7 @@
                             <span class="am-badge am-badge-slate">{{ __($task->category->name) }}</span>
                         @endif
                         @if ($task->due_date)
-                            <span class="{{ $overdue ? 'font-semibold text-red-300' : '' }}">{{ $overdue ? __('Просрочено').' · ' : __('До').' ' }}{{ $task->due_date->format('d.m.Y') }}</span>
+                            <span class="{{ $overdue ? 'font-semibold text-danger' : '' }}">{{ $overdue ? __('Просрочено').' · ' : __('До').' ' }}{{ $task->due_date->format('d.m.Y') }}</span>
                         @endif
                         @if ($spent > 0 || $task->estimated_min)
                             <span>
@@ -87,7 +87,7 @@
                     </div>
                 </div>
 
-                <div class="flex shrink-0 items-center gap-2 text-sm">
+                <div class="flex shrink-0 flex-wrap items-center gap-2 text-sm">
                     @unless ($done)
                         <form method="POST" action="{{ route('timer.start') }}">
                             @csrf

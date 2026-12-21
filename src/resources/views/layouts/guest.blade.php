@@ -46,13 +46,13 @@
             <nav class="absolute right-4 top-4 flex items-center gap-1 sm:right-8 sm:top-8" aria-label="{{ __('Вход и регистрация') }}">
                 <a href="{{ route('login') }}"
                    @if (request()->routeIs('login')) aria-current="page" @endif
-                   class="inline-flex h-9 items-center rounded-lg px-3.5 text-sm transition-colors {{ request()->routeIs('login') ? 'bg-surface-700 text-slate-100' : 'text-slate-400 hover:bg-white/[0.06] hover:text-slate-100' }}">
+                   class="inline-flex h-9 items-center rounded-lg border border-line px-3.5 text-sm transition-colors {{ request()->routeIs('login') ? 'bg-surface-700 text-slate-100' : 'text-slate-200 hover:bg-white/[0.06] hover:text-slate-100' }}">
                     {{ __('Войти') }}
                 </a>
                 @if (Route::has('register'))
                     <a href="{{ route('register') }}"
                        @if (request()->routeIs('register')) aria-current="page" @endif
-                       class="inline-flex h-9 items-center rounded-lg px-3.5 text-sm transition-colors {{ request()->routeIs('register') ? 'bg-surface-700 text-slate-100' : 'border border-white/[0.12] text-slate-200 hover:bg-white/[0.06] hover:text-slate-100' }}">
+                       class="inline-flex h-9 items-center rounded-lg border border-line px-3.5 text-sm transition-colors {{ request()->routeIs('register') ? 'bg-surface-700 text-slate-100' : 'text-slate-200 hover:bg-white/[0.06] hover:text-slate-100' }}">
                         {{ __('Зарегистрироваться') }}
                     </a>
                 @endif
@@ -71,7 +71,7 @@
                 @foreach (\App\Support\Preferences::LOCALES as $code => $label)
                     <a href="{{ route('locale.switch', $code) }}" title="{{ $label }}" lang="{{ $code }}"
                        @if (app()->getLocale() === $code) aria-current="true" @endif
-                       class="inline-flex h-8 items-center rounded-lg px-2.5 text-xs transition-colors {{ app()->getLocale() === $code ? 'bg-surface-700 text-slate-100' : 'text-slate-500 hover:bg-white/[0.06] hover:text-slate-100' }}">
+                       class="inline-flex h-8 items-center rounded-lg border border-line px-2.5 text-xs transition-colors {{ app()->getLocale() === $code ? 'bg-surface-700 text-slate-100' : 'text-slate-300 hover:bg-white/[0.06] hover:text-slate-100' }}">
                         {{ $label }}
                     </a>
                 @endforeach

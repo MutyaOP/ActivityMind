@@ -21,7 +21,7 @@
                 @foreach ($themes as $value => [$label, $icon, $hint])
                     <label class="group relative cursor-pointer">
                         <input type="radio" name="theme" value="{{ $value }}" class="peer sr-only" @checked($currentTheme === $value)>
-                        <span class="block rounded-xl border border-white/[0.08] bg-surface-700 p-3 transition-colors group-hover:border-white/20 peer-checked:border-brand-400 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/70">
+                        <span class="block rounded-xl border border-line bg-surface-700 p-3 transition-colors group-hover:border-slate-400 peer-checked:border-brand-400 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/70">
                             {{-- Мини-превью темы --}}
                             <span data-theme="{{ $value === 'system' ? 'dark' : $value }}"
                                   class="mb-3 flex h-16 overflow-hidden rounded-lg border border-white/[0.08] bg-surface-900">
@@ -55,7 +55,7 @@
                 @foreach (\App\Support\Preferences::LOCALES as $code => $label)
                     <label class="cursor-pointer">
                         <input type="radio" name="locale" value="{{ $code }}" class="peer sr-only" @checked($currentLocale === $code)>
-                        <span class="flex h-11 items-center gap-3 rounded-xl border border-white/[0.08] bg-surface-700 px-3 text-sm text-slate-200 transition-colors hover:border-white/20 peer-checked:border-brand-400 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/70">
+                        <span class="flex h-11 items-center gap-3 rounded-xl border border-line bg-surface-700 px-3 text-sm text-slate-200 transition-colors hover:border-slate-400 peer-checked:border-brand-400 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/70">
                             <span class="am-num w-6 text-xs text-slate-500">{{ \App\Support\Preferences::SHORT[$code] }}</span>
                             {{ $label }}
                         </span>

@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">{{ __('Привычки') }}</x-slot>
 
-    <div class="mb-4 flex items-center justify-between">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
         <p class="text-sm text-slate-400">{{ __('Нажимайте на кружки, чтобы отметить день. Можно исправлять последние 30 дней.') }}</p>
         <a href="{{ route('habits.create') }}" class="am-btn"><x-icon name="plus" class="h-4 w-4" />{{ __('Новая привычка') }}</a>
     </div>
@@ -43,7 +43,7 @@
                             <div class="text-xs text-slate-500">{{ $d['label'] }}</div>
                             <button type="submit"
                                     class="mt-1 grid h-9 w-9 place-items-center rounded-full border text-xs transition
-                                           {{ $d['done'] ? 'border-transparent bg-slate-200 text-surface-900' : 'border-white/10 bg-white/[0.02] text-slate-500 hover:border-white/30 hover:text-slate-200' }}
+                                           {{ $d['done'] ? 'border-transparent bg-slate-200 text-surface-900' : 'border-line bg-surface-700 text-slate-300 hover:border-slate-400 hover:text-slate-100' }}
                                            {{ $d['is_today'] ? 'ring-1 ring-white/40 ring-offset-2 ring-offset-surface-800' : '' }}">
                                 {{ $d['done'] ? '✓' : $d['day'] }}
                             </button>

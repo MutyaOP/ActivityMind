@@ -36,5 +36,5 @@
 
 <div class="mt-6 flex items-center gap-3">
     <button type="submit" class="am-btn">{{ __('Сохранить') }}</button>
-    <a href="{{ route('habits.index') }}" class="text-sm text-slate-400 hover:text-white">{{ __('Отмена') }}</a>
+    <a href="{{ route('habits.index') }}" class="am-btn-outline">{{ __('Отмена') }}</a>
 </div>

@@ -84,7 +84,7 @@
                                 <span class="am-badge am-badge-slate">{{ __($task->category->name) }}</span>
                             @endif
                             @if ($task->due_date)
-                                <span class="{{ $task->is_overdue ? 'text-red-300' : '' }}">
+                                <span class="{{ $task->is_overdue ? 'text-danger' : '' }}">
                                     {{ $task->is_overdue ? __('Просрочено') . ' · ' : __('До') . ' ' }}{{ $task->due_date->format('d.m.Y') }}
                                 </span>
                             @endif
@@ -108,7 +108,7 @@
                         <form method="POST" action="{{ route('habits.toggle', $habit) }}">
                             @csrf
                             <button type="submit" title="{{ __('Отметить') }}"
-                                    class="grid h-5 w-5 place-items-center rounded-full border text-[11px] {{ $habit->done_today ? 'border-slate-200 bg-slate-200 text-surface-900' : 'border-white/20 text-transparent hover:border-white/40' }}">✓</button>
+                                    class="grid h-5 w-5 place-items-center rounded-full border text-[11px] {{ $habit->done_today ? 'border-slate-200 bg-slate-200 text-surface-900' : 'border-line text-transparent hover:border-slate-400' }}">✓</button>
                         </form>
                         <span class="{{ $habit->done_today ? 'text-slate-500 line-through' : '' }}">{{ $habit->title }}</span>
                     </div>
