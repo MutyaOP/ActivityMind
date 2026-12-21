@@ -394,5 +394,21 @@
     "Server Error": "Server Error",
     "Too Many Requests": "Too Many Requests",
     "Unauthorized": "Unauthorized",
-    "Service Unavailable": "Service Unavailable"
+    "Service Unavailable": "Service Unavailable",
+    "Добро пожаловать! Начните с малого: добавьте одну задачу, запустите таймер на 25 минут и отметьте первую привычку. Через несколько дней здесь появятся персональные советы.": "Welcome! Start small: add one task, run the timer for 25 minutes and mark your first habit. Personal tips will appear here in a few days.",
+    "Три дня подряд фокус ниже половины вашей цели. Попробуйте начать с одной сессии по 25 минут (метод Pomodoro) — старт важнее объёма.": "Your focus has been below half of your goal for three days in a row. Try starting with a single 25-minute session (the Pomodoro method): starting matters more than volume.",
+    "Цель по фокусу выполнена три дня подряд — отличный ритм! Не забывайте про отдых, чтобы удержать темп.": "You have met your focus goal three days in a row. Great rhythm! Remember to rest so you can keep the pace.",
+    "Фокус за последние 7 дней снизился на :drop% по сравнению с предыдущей неделей. Выберите одну важную задачу и закрепите на неё время в календаре.": "Your focus over the last 7 days is down :drop% from the previous week. Pick one important task and reserve time for it in your calendar.",
+    "Фокус за неделю вырос на :up% — вы набираете обороты. Зафиксируйте, что помогло, и повторяйте.": "Your focus grew by :up% this week. You are gaining momentum: note what helped and repeat it.",
+    "Ваш пик активности — с :from до :to. Планируйте самые сложные задачи на это время, а рутину оставляйте на остальные часы.": "Your activity peaks between :from and :to. Plan your hardest tasks for this time and leave routine work for the other hours.",
+    "Заметная часть сессий приходится на поздний вечер или ночь. Попробуйте сдвинуть работу раньше — сон напрямую влияет на фокус на следующий день.": "A large share of your sessions happens late in the evening or at night. Try moving work earlier: sleep directly affects your focus the next day.",
+    "Недавно одна из сессий длилась :duration без остановки. Делайте перерыв 10–15 минут каждые 60–90 минут — так концентрация держится дольше.": "One of your recent sessions lasted :duration without a break. Take 10–15 minutes off every 60–90 minutes to stay focused for longer.",
+    "Вы не записывали время последние три дня. Запустите таймер на первой же задаче — даже короткие записи делают аналитику точнее.": "You have not tracked time for the last three days. Start the timer on your very next task: even short entries make the analytics more accurate.",
+    "Просрочено задач: :count. Разберите список: закройте то, что уже неактуально, а крупные задачи разбейте на шаги по 30–60 минут.": "Overdue tasks: :count. Go through the list: close what no longer matters and split big tasks into 30–60 minute steps.",
+    "Есть просроченные задачи (:count). Перенесите срок или выделите на них ближайшую сессию фокуса.": "You have overdue tasks (:count). Move the due date or give them your next focus session.",
+    "Открытых задач с высоким приоритетом: :count. Когда важно всё, важного нет — выберите 1–3 главные на сегодня.": "Open high-priority tasks: :count. When everything is important, nothing is: choose 1–3 main ones for today.",
+    "Серия по привычке «:title»: :count нед. подряд. Так формируется устойчивая привычка — продолжайте!": "“:title” streak: :count weeks in a row. This is how a lasting habit forms. Keep going!",
+    "Серия по привычке «:title»: :count дн. подряд. Так формируется устойчивая привычка — продолжайте!": "“:title” streak: :count days in a row. This is how a lasting habit forms. Keep going!",
+    "Серия по привычке «:title» прервалась (лучший результат — :best дн.). Одно пропущенное выполнение — не конец: отметьте её сегодня и начните новую серию.": "Your “:title” streak has ended (best result: :best days). One missed day is not the end: mark it today and start a new streak.",
+    "Привычки выполняются реже, чем в 40% случаев. Оставьте 1–2 самые важные, привяжите их к одному и тому же времени дня и добавляйте новые постепенно.": "Your habits are completed less than 40% of the time. Keep the 1–2 most important ones, tie them to the same time of day and add new ones gradually."
 }

@@ -7,16 +7,24 @@ use App\Models\Recommendation;
 use App\Models\Task;
 use App\Models\TimeEntry;
 use App\Models\User;
+use App\Support\Preferences;
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Traits\Localizable;
 
 /**
  * Генерация рекомендаций по правилам (+ опционально AI-модуль).
  * Каждое правило имеет ключ, приоритет и «паузу» (cooldown): один и тот же совет
  * не создаётся повторно, пока не пройдёт cooldown дней.
+ *
+ * Совет сохраняется сразу на всех языках интерфейса (texts), поэтому после смены языка
+ * переводятся и старые советы. text — русский вариант, он же ключ перевода в lang/*.json.
  */
 class RecommendationService
 {
+    use Localizable;
+
     /** Не больше столько новых советов за один запуск, чтобы не засыпать пользователя. */
     private const MAX_PER_RUN = 4;
 
@@ -86,6 +94,7 @@ class RecommendationService
                 'user_id'  => $user->id,
                 'type'     => $c['type'],
                 'text'     => $c['text'],
+                'texts'    => $c['texts'],
                 'source'   => $c['source'] ?? 'rule',
                 'rule_key' => $c['rule_key'],
                 'is_read'  => false,
@@ -134,8 +143,10 @@ class RecommendationService
     private function ruleCandidates(array $ctx): array
     {
         $out = [];
-        $add = function (string $key, string $type, int $priority, int $cooldown, string $text) use (&$out) {
-            $out[] = ['rule_key' => $key, 'type' => $type, 'priority' => $priority, 'cooldown' => $cooldown, 'text' => $text];
+        $add = function (string $key, string $type, int $priority, int $cooldown, string $text, array $params = []) use (&$out) {
+            $texts = $this->translate($text, $params);
+            $out[] = ['rule_key' => $key, 'type' => $type, 'priority' => $priority, 'cooldown' => $cooldown,
+                'text' => $texts['ru'], 'texts' => $texts];
         };
 
         $rows = $ctx['rows'];
@@ -175,11 +186,13 @@ class RecommendationService
             if ($cur7 <= $prev7 * 0.7) {
                 $drop = (int) round(($prev7 - $cur7) / $prev7 * 100);
                 $add('trend_down', 'focus', 65, 7,
-                    "Фокус за последние 7 дней снизился на {$drop}% по сравнению с предыдущей неделей. Выберите одну важную задачу и закрепите на неё время в календаре.");
+                    'Фокус за последние 7 дней снизился на :drop% по сравнению с предыдущей неделей. Выберите одну важную задачу и закрепите на неё время в календаре.',
+                    ['drop' => $drop]);
             } elseif ($cur7 >= $prev7 * 1.25) {
                 $up = (int) round(($cur7 - $prev7) / $prev7 * 100);
                 $add('trend_up', 'focus', 25, 7,
-                    "Фокус за неделю вырос на {$up}% — вы набираете обороты. Зафиксируйте, что помогло, и повторяйте.");
+                    'Фокус за неделю вырос на :up% — вы набираете обороты. Зафиксируйте, что помогло, и повторяйте.',
+                    ['up' => $up]);
             }
         }
 
@@ -196,7 +209,8 @@ class RecommendationService
         if ($totalSec >= 3 * 3600) {
             $best = array_search(max($hours), $hours, true);
             $add('best_hour', 'focus', 30, 14,
-                sprintf('Ваш пик активности — с %02d:00 до %02d:00. Планируйте самые сложные задачи на это время, а рутину оставляйте на остальные часы.', $best, ($best + 1) % 24));
+                'Ваш пик активности — с :from до :to. Планируйте самые сложные задачи на это время, а рутину оставляйте на остальные часы.',
+                ['from' => sprintf('%02d:00', $best), 'to' => sprintf('%02d:00', ($best + 1) % 24)]);
         }
 
         if ($totalSec >= 5 * 3600) {
@@ -219,7 +233,8 @@ class RecommendationService
             ->max();
         if ($longest && $longest >= 7200) {
             $add('long_sessions', 'break', 60, 3,
-                'Недавно одна из сессий длилась '.AnalyticsService::humanDuration((int) $longest).' без остановки. Делайте перерыв 10–15 минут каждые 60–90 минут — так концентрация держится дольше.');
+                'Недавно одна из сессий длилась :duration без остановки. Делайте перерыв 10–15 минут каждые 60–90 минут — так концентрация держится дольше.',
+                ['duration' => fn () => AnalyticsService::humanDuration((int) $longest)]);
         }
 
         // 6. Давно не запускали таймер
@@ -232,14 +247,16 @@ class RecommendationService
         $overdue = $ctx['openTasks']->filter(fn (Task $t) => $t->due_date && $t->due_date->toDateString() < $today->toDateString())->count();
         if ($overdue > 0) {
             $add('overdue_tasks', 'planning', 80, 3, $overdue >= 3
-                ? "Просрочено задач: {$overdue}. Разберите список: закройте то, что уже неактуально, а крупные задачи разбейте на шаги по 30–60 минут."
-                : "Есть просроченные задачи ({$overdue}). Перенесите срок или выделите на них ближайшую сессию фокуса.");
+                ? 'Просрочено задач: :count. Разберите список: закройте то, что уже неактуально, а крупные задачи разбейте на шаги по 30–60 минут.'
+                : 'Есть просроченные задачи (:count). Перенесите срок или выделите на них ближайшую сессию фокуса.',
+                ['count' => $overdue]);
         }
 
         $high = $ctx['openTasks']->where('priority', 'high')->count();
         if ($high >= 5) {
             $add('too_many_high', 'planning', 40, 7,
-                "Открытых задач с высоким приоритетом: {$high}. Когда важно всё, важного нет — выберите 1–3 главные на сегодня.");
+                'Открытых задач с высоким приоритетом: :count. Когда важно всё, важного нет — выберите 1–3 главные на сегодня.',
+                ['count' => $high]);
         }
 
         // 8. Привычки
@@ -254,12 +271,16 @@ class RecommendationService
 
             if (in_array($current, $weekly ? $weeklyMilestones : $dailyMilestones, true)) {
                 $add("habit_streak_{$habit->id}_{$current}", 'habit', 20, 365,
-                    "Серия по привычке «{$habit->title}»: {$current} {$s['unit']} подряд. Так формируется устойчивая привычка — продолжайте!");
+                    $weekly
+                        ? 'Серия по привычке «:title»: :count нед. подряд. Так формируется устойчивая привычка — продолжайте!'
+                        : 'Серия по привычке «:title»: :count дн. подряд. Так формируется устойчивая привычка — продолжайте!',
+                    ['title' => $habit->title, 'count' => $current]);
             }
 
             if (! $weekly && $current === 0 && $s['best_streak'] >= 5) {
                 $add("habit_broken_{$habit->id}", 'habit', 55, 7,
-                    "Серия по привычке «{$habit->title}» прервалась (лучший результат — {$s['best_streak']} дн.). Одно пропущенное выполнение — не конец: отметьте её сегодня и начните новую серию.");
+                    'Серия по привычке «:title» прервалась (лучший результат — :best дн.). Одно пропущенное выполнение — не конец: отметьте её сегодня и начните новую серию.',
+                    ['title' => $habit->title, 'best' => $s['best_streak']]);
             }
         }
 
@@ -290,12 +311,32 @@ class RecommendationService
                 'priority' => self::AI_PRIORITY - $i,
                 'cooldown' => 14,
                 'text'     => $s['text'],
+                'texts'    => $s['texts'] ?: null,
                 'source'   => 'ai',
             ])
             ->all();
     }
 
     // ------------------------------------------------------------------ служебное
+
+    /**
+     * Текст правила на всех языках интерфейса. Значение-функция вычисляется уже на нужном языке
+     * (например, «2 ч 10 мин» / «2 сағ 10 мин»).
+     *
+     * @return array<string, string>
+     */
+    private function translate(string $text, array $params): array
+    {
+        $out = [];
+        foreach (array_keys(Preferences::LOCALES) as $locale) {
+            $out[$locale] = $this->withLocale($locale, fn () => __($text, array_map(
+                fn ($value) => $value instanceof Closure ? $value() : $value,
+                $params,
+            )));
+        }
+
+        return $out;
+    }
 
     private function recentlyCreated(User $user, string $ruleKey, int $cooldownDays): bool
     {
