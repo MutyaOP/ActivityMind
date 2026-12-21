@@ -25,6 +25,8 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
+from messages import render
+
 # productive_sec / rest_sec / switches — данные Desktop Agent: время в рабочих/учебных и в развлекательных
 # программах и число переключений между программами за день. Необязательны (по умолчанию 0).
 COLUMNS = ["focus_sec", "tracked_sec", "tasks_done", "habits_done", "habits_total", "score",
@@ -37,9 +39,9 @@ MIN_ACTIVE_DAYS = 5
 MAX_INSIGHTS = 3
 MIN_DAYS_FOR_CLUSTERS = 14
 MIN_HOURS_FOR_PEAK = 10.0
-
-WEEKDAYS_DAT = ["понедельникам", "вторникам", "средам", "четвергам", "пятницам", "субботам", "воскресеньям"]
-WEEKDAYS_NOM = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"]
+# KMeans делит на группы любые данные. На синтетических рядах из одинаковых дней порог 0,2 давал
+# до 24% ложных «типов дней», а 0,25 — ни одного; заметные различия при этом находятся так же.
+MIN_SILHOUETTE = 0.25
 
 
 # --------------------------------------------------------------------------- разбор входа
@@ -98,15 +100,10 @@ def parse_hours(payload: dict) -> np.ndarray | None:
 
 # --------------------------------------------------------------------------- методы
 
-def _fmt(x: float, digits: int = 1) -> str:
-    return f"{x:.{digits}f}".replace(".", ",")
-
-
-def _times(n: int) -> str:
-    """'1 раз', '2 раза', '5 раз', '22 раза'."""
-    if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
-        return f"{n} раза"
-    return f"{n} раз"
+def _insight(key: str, type_: str, priority: int, message: str | None = None, **params) -> dict:
+    """Вывод с текстом на всех языках. message — имя шаблона в messages.py, если оно отличается от key."""
+    texts = render(message or key, **params)
+    return {"key": key, "type": type_, "priority": priority, "text": texts["ru"], "texts": texts}
 
 
 def _trend(df: pd.DataFrame) -> list[dict]:
@@ -126,20 +123,10 @@ def _trend(df: pd.DataFrame) -> list[dict]:
     if r2 < 0.25 or abs(total_change) < 0.5 or abs(total_change) / mean < 0.3:
         return []
 
-    minutes = round(abs(slope) * 60)
-    quality = f"линейная регрессия по {n} дням, R² = {_fmt(r2, 2)}"
+    params = {"minutes": round(abs(slope) * 60), "days": n, "r2": r2}
     if slope > 0:
-        return [{
-            "key": "trend_up", "type": "focus", "priority": 30,
-            "text": f"Фокус растёт примерно на {minutes} мин в день ({quality}). "
-                    "Зафиксируйте, что помогает в эти дни — время, место, формат задач, — и повторяйте.",
-        }]
-    return [{
-        "key": "trend_down", "type": "focus", "priority": 70,
-        "text": f"Фокус снижается примерно на {minutes} мин в день ({quality}). "
-                "Проверьте причины: перегрузка, сбитый режим или слишком крупные задачи. "
-                "Вернуться в ритм проще, начав с одной сессии по 25–30 минут.",
-    }]
+        return [_insight("trend_up", "focus", 30, **params)]
+    return [_insight("trend_down", "focus", 70, **params)]
 
 
 def _weekdays(df: pd.DataFrame) -> list[dict]:
@@ -157,19 +144,11 @@ def _weekdays(df: pd.DataFrame) -> list[dict]:
 
     if g.loc[weak, "mean"] <= 0.6 * overall:
         pct = round((1 - g.loc[weak, "mean"] / overall) * 100)
-        out.append({
-            "key": f"weekday_weak_{weak}", "type": "planning", "priority": 60,
-            "text": f"По {WEEKDAYS_DAT[weak]} ваш фокус в среднем на {pct}% ниже обычного. "
-                    "Планируйте на эти дни меньше сложных задач, а важное переносите на сильные дни.",
-        })
+        out.append(_insight(f"weekday_weak_{weak}", "planning", 60, "weekday_weak", weekday=weak, pct=pct))
 
     if g.loc[strong, "mean"] >= 1.4 * overall and strong != weak:
         pct = round((g.loc[strong, "mean"] / overall - 1) * 100)
-        out.append({
-            "key": f"weekday_strong_{strong}", "type": "focus", "priority": 20,
-            "text": f"Ваш лучший день — {WEEKDAYS_NOM[strong]}: фокус в среднем на {pct}% выше обычного. "
-                    "Ставьте на него самые сложные задачи.",
-        })
+        out.append(_insight(f"weekday_strong_{strong}", "focus", 20, "weekday_strong", weekday=strong, pct=pct))
     return out
 
 
@@ -182,11 +161,8 @@ def _consistency(active: pd.DataFrame) -> list[dict]:
     cv = float(active["focus_h"].std(ddof=1)) / mean
     if cv < 0.8:
         return []
-    return [{
-        "key": "unstable_rhythm", "type": "planning", "priority": 50,
-        "text": f"Объём работы по дням сильно скачет: от {_fmt(active['focus_h'].min())} до {_fmt(active['focus_h'].max())} ч. "
-                "Стабильная ежедневная планка (например, 45 минут) даёт больше, чем редкие марафоны.",
-    }]
+    return [_insight("unstable_rhythm", "planning", 50,
+                     low=float(active["focus_h"].min()), high=float(active["focus_h"].max()))]
 
 
 def _habits_boost(df: pd.DataFrame) -> list[dict]:
@@ -202,12 +178,7 @@ def _habits_boost(df: pd.DataFrame) -> list[dict]:
     if ml <= 0 or mh < ml * 1.25 or (mh - ml) < 0.5:
         return []
 
-    pct = round((mh / ml - 1) * 100)
-    return [{
-        "key": "habits_boost", "type": "habit", "priority": 40,
-        "text": f"В дни, когда вы выполняете больше половины привычек, фокус в среднем на {pct}% выше "
-                f"({_fmt(mh)} ч против {_fmt(ml)} ч). Привычки работают как разгон — сохраняйте их даже в загруженные дни.",
-    }]
+    return [_insight("habits_boost", "habit", 40, pct=round((mh / ml - 1) * 100), high=mh, low=ml)]
 
 
 def _time_without_results(active: pd.DataFrame) -> list[dict]:
@@ -215,11 +186,7 @@ def _time_without_results(active: pd.DataFrame) -> list[dict]:
         return []
     if (active["tasks_done"] == 0).mean() < 0.7:
         return []
-    return [{
-        "key": "time_without_results", "type": "planning", "priority": 45,
-        "text": "Вы много работаете, но почти не закрываете задачи. Разбейте крупные задачи на шаги по 30–60 минут "
-                "и отмечайте каждый выполненный шаг — прогресс станет заметнее.",
-    }]
+    return [_insight("time_without_results", "planning", 45)]
 
 
 def _hours(hours: np.ndarray | None, days: int) -> list[dict]:
@@ -235,20 +202,11 @@ def _hours(hours: np.ndarray | None, days: int) -> list[dict]:
     share = windows[start] / total
     # При равномерной работе с 9 до 19 на любые 3 часа приходится ~30%, поэтому пиком считаем от 40%
     if share >= 0.4:
-        out.append({
-            "key": "peak_hours", "type": "focus", "priority": 55,
-            "text": f"Пик вашего фокуса — с {start:02d}:00 до {start + 3:02d}:00: на эти три часа приходится "
-                    f"{round(share * 100)}% всего времени за {days} дн. Ставьте самые сложные задачи в это окно, "
-                    "а почту и мелкие дела — на остальное время.",
-        })
+        out.append(_insight("peak_hours", "focus", 55, start=start, share=share, days=days))
 
     late = float(hours[22:].sum() + hours[:5].sum())
     if late >= 3 and late / total >= 0.2:
-        out.append({
-            "key": "late_work", "type": "break", "priority": 65,
-            "text": f"Около {round(late / total * 100)}% фокуса приходится на время с 22:00 до 05:00. "
-                    "Поздняя работа сбивает сон и снижает фокус на следующий день — попробуйте переносить её на утро.",
-        })
+        out.append(_insight("late_work", "break", 65, share=late / total))
     return out
 
 
@@ -261,39 +219,20 @@ def _agent(df: pd.DataFrame) -> list[dict]:
     out = []
     rest_share = float(ag["rest_sec"].sum()) / 3600 / tracked_h
     if rest_share >= 0.3:
-        per_day = float(ag["rest_sec"].mean()) / 3600
-        out.append({
-            "key": "distraction", "type": "break", "priority": 58,
-            "text": f"По данным агента {round(rest_share * 100)}% времени за компьютером уходит на развлечения "
-                    f"(видео, соцсети, игры) — в среднем {_fmt(per_day)} ч в день. "
-                    "Закрывайте такие вкладки на время фокус-сессий и оставляйте их на перерывы.",
-        })
+        out.append(_insight("distraction", "break", 58, share=rest_share, per_day=float(ag["rest_sec"].mean()) / 3600))
 
     rate = float(ag["switches"].sum()) / tracked_h
     if rate >= 20:
-        out.append({
-            "key": "frequent_switching", "type": "focus", "priority": 52,
-            "text": f"Вы переключаетесь между программами примерно {_times(round(rate))} в час. Частые переключения "
-                    "дробят внимание: на время сессии закройте лишние окна и отключите уведомления.",
-        })
+        out.append(_insight("frequent_switching", "focus", 52, rate=round(rate)))
 
     productive_share = float(ag["productive_sec"].sum()) / 3600 / tracked_h
     if not out and productive_share >= 0.75:
-        out.append({
-            "key": "good_balance", "type": "other", "priority": 15,
-            "text": f"Хороший баланс: {round(productive_share * 100)}% времени за компьютером — работа и учёба, "
-                    "а развлечения занимают немного. Так держать.",
-        })
+        out.append(_insight("good_balance", "other", 15, share=productive_share))
     return out
 
 
-# Признаки, которыми объясняется разница «самые продуктивные дни против остальных»
-_CLUSTER_FEATURES = {
-    "habit_ratio": lambda a, b: f"выполняете {round(a * 100)}% привычек против {round(b * 100)}%",
-    "tasks_done": lambda a, b: f"закрываете в среднем {_fmt(a)} задачи против {_fmt(b)}",
-    "rest_share": lambda a, b: f"тратите на развлечения {round(a * 100)}% времени за компьютером против {round(b * 100)}%",
-    "switch_rate": lambda a, b: f"переключаетесь между программами {_times(round(a))} в час против {round(b)}",
-}
+# Признаки, которыми объясняется разница «самые продуктивные дни против остальных» (фразы — в messages.py)
+_CLUSTER_FEATURES = ("habit_ratio", "tasks_done", "rest_share", "switch_rate")
 
 
 def day_features(df: pd.DataFrame) -> pd.DataFrame:
@@ -331,7 +270,7 @@ def _day_clusters(df: pd.DataFrame) -> list[dict]:
         sil = float(silhouette_score(x, labels))
         if best is None or sil > best[0]:
             best = (sil, k, labels)
-    if best is None or best[0] < 0.2:
+    if best is None or best[0] < MIN_SILHOUETTE:
         return []
 
     sil, k, labels = best
@@ -340,24 +279,21 @@ def _day_clusters(df: pd.DataFrame) -> list[dict]:
     in_top = labels == top
 
     diffs = []
-    for col, phrase in _CLUSTER_FEATURES.items():
+    for col in _CLUSTER_FEATURES:
         if col not in feats:
             continue
         d = float(scaled.loc[in_top, col].mean() - scaled.loc[~in_top, col].mean())
         if abs(d) >= 0.8:
-            diffs.append((abs(d), phrase(float(feats.loc[in_top, col].mean()), float(feats.loc[~in_top, col].mean()))))
+            diffs.append((abs(d), col, float(feats.loc[in_top, col].mean()), float(feats.loc[~in_top, col].mean())))
     if not diffs:
         return []
 
-    reasons = " и ".join(p for _, p in sorted(diffs, reverse=True)[:2])
-    top_h, other_h = float(feats.loc[in_top, "focus_h"].mean()), float(feats.loc[~in_top, "focus_h"].mean())
-    kinds = {2: "два типа", 3: "три типа"}[k]
-    return [{
-        "key": "day_clusters", "type": "planning", "priority": 48,
-        "text": f"Модель KMeans разделила ваши {len(feats)} активных дней на {kinds} (силуэт {_fmt(sil, 2)}). "
-                f"В самых продуктивных днях ({int(in_top.sum())} дн., {_fmt(top_h)} ч фокуса против {_fmt(other_h)} ч) "
-                f"вы {reasons}. Старайтесь повторять эти условия.",
-    }]
+    return [_insight(
+        "day_clusters", "planning", 48,
+        days=len(feats), kinds=k, silhouette=sil, top_days=int(in_top.sum()),
+        top_h=float(feats.loc[in_top, "focus_h"].mean()), other_h=float(feats.loc[~in_top, "focus_h"].mean()),
+        reasons=[(col, a, b) for _, col, a, b in sorted(diffs, reverse=True)[:2]],
+    )]
 
 
 # --------------------------------------------------------------------------- публичный интерфейс
@@ -382,6 +318,6 @@ def collect_insights(payload: dict) -> list[dict]:
 
 
 def analyze(payload: dict) -> list[dict]:
-    """До трёх самых важных советов в формате, который ждёт сайт: [{key, type, text}]."""
+    """До трёх самых важных советов в формате, который ждёт сайт: [{key, type, text, texts}]."""
     insights = sorted(collect_insights(payload), key=lambda i: i["priority"], reverse=True)
-    return [{"key": i["key"], "type": i["type"], "text": i["text"]} for i in insights[:MAX_INSIGHTS]]
+    return [{k: i[k] for k in ("key", "type", "text", "texts")} for i in insights[:MAX_INSIGHTS]]

@@ -120,7 +120,7 @@
             <div class="am-card">
                 <div class="mb-4 flex items-center justify-between"><h3 class="font-medium text-slate-100">{{ __('Рекомендации') }}</h3><a href="{{ route('recommendations.index') }}" class="text-sm am-link">{{ __('Все') }}</a></div>
                 @forelse ($recommendations as $rec)
-                    <div class="flex gap-2 border-b border-white/[0.05] py-2.5 text-sm text-slate-300 last:border-0"><x-icon name="bulb" class="mt-0.5 h-4 w-4 shrink-0 text-slate-500" /><span>{{ $rec->text }}</span></div>
+                    <div class="flex gap-2 border-b border-white/[0.05] py-2.5 text-sm text-slate-300 last:border-0"><x-icon name="bulb" class="mt-0.5 h-4 w-4 shrink-0 text-slate-500" /><span>{{ $rec->localizedText() }}</span></div>
                 @empty
                     <p class="text-sm text-slate-500">{{ __('Новых рекомендаций нет.') }}</p>
                 @endforelse

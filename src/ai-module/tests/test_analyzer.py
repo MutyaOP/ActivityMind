@@ -137,7 +137,7 @@ class AnalyzeTest(unittest.TestCase):
         result = analyzer.analyze(make_payload(self.HOURS))
         self.assertTrue(1 <= len(result) <= analyzer.MAX_INSIGHTS)
         for item in result:
-            self.assertEqual(set(item), {"key", "type", "text"})
+            self.assertEqual(set(item), {"key", "type", "text", "texts"})
             self.assertIn(item["type"], analyzer.TYPES)
             self.assertTrue(item["text"])
 

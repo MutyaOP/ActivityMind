@@ -115,6 +115,19 @@ class ClustersTest(unittest.TestCase):
         p = make_payload([2.0, 2.1, 1.9, 2.0] * 6, habits=[0.5] * 24)
         self.assertNotIn("day_clusters", keys(p))
 
+    def test_days_of_one_kind_are_not_split(self):
+        """Обычный разброс вокруг одного режима — не «типы дней» (при пороге силуэта 0,2 тест падал)."""
+        for seed in range(30):
+            rnd = random.Random(seed)
+            n = 56
+            focus = [max(0.3, rnd.gauss(3.5, 1)) for _ in range(n)]
+            habits = [rnd.randint(0, 4) / 4 for _ in range(n)]
+            rest = [f * rnd.uniform(0.05, 0.3) for f in focus]
+            prod = [f - r for f, r in zip(focus, rest)]
+            switches = [round(f * rnd.uniform(3, 9)) for f in focus]
+            payload = make_payload(focus, tasks=[rnd.randint(0, 3) for _ in range(n)], habits=habits)
+            self.assertNotIn("day_clusters", keys(with_agent(payload, prod, rest, switches)), seed)
+
     def test_features_skip_columns_without_data(self):
         df = analyzer.parse_days(make_payload([1, 2, 3, 4, 5]))
         cols = set(analyzer.day_features(df).columns)

@@ -60,7 +60,7 @@
                         <span class="text-slate-500">· {{ $rec->created_at->copy()->setTimezone(auth()->user()->timezone ?: config('app.timezone'))->format('d.m.Y H:i') }}</span>
                         @unless ($rec->is_read) <span class="am-badge am-badge-brand">{{ __('новая') }}</span> @endunless
                     </div>
-                    <p class="text-slate-200">{{ $rec->text }}</p>
+                    <p class="text-slate-200">{{ $rec->localizedText() }}</p>
                 </div>
 
                 <div class="flex shrink-0 items-center gap-2 text-sm">

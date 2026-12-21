@@ -109,6 +109,7 @@ erDiagram
         bigint user_id FK
         enum type "focus | break | habit | planning | other"
         text text
+        json texts "ru, kk, en"
         enum source "rule | ai"
         string rule_key
         bool is_read
