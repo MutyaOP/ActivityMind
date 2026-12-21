@@ -105,6 +105,18 @@ Figma прототипі: https://www.figma.com/design/IZf6DrsXhpg79G7nzP3jX3 (P
 - [docs/quality.md](docs/quality.md) — Strategy үлгісі және SOLID, STRIDE қауіптер моделі (6 қауіп және қорғаныс шаралары), өлшенетін өнімділік талаптары.
 - [docs/tests.md](docs/tests.md) — 18 тест жағдайы (9 негативті), экран атаулары diagrams/ui файлдарымен сәйкес.
 
+## Дипломдық жоба
+
+Тақырыбы: «Жасанды интеллект технологиялары негізінде пайдаланушының өнімділігін талдауға арналған веб-қосымшаны әзірлеу».
+
+| Не істелді | Нәтиже | Қайда |
+|---|---|---|
+| Автотесттер | 273 тест: веб-платформа 162, Desktop Agent 52, AI-модуль 59 | [src/docs/testing.md](src/docs/testing.md) |
+| Ұсыныстар үш тілде | әр кеңес қазақ, орыс және ағылшын тілінде сақталады, интерфейс тілінде көрсетіледі | [messages.py](src/ai-module/messages.py), [RecommendationService.php](src/app/Services/RecommendationService.php) |
+| AI-модульдің дәлдігін бағалау | KMeans силуэт шегі 0,2-ден 0,25-ке көтерілді: біртекті күндердегі жалған «күн түрлері» 24 %-дан 0-ге түсті (300 синтетикалық қатар) | [evaluate_ai.py](experiments/evaluate_ai.py) |
+| Жылдамдық | 10 000 уақыт жазбасы бар пайдаланушыда беттер жауабының p95 мәні 107–433 мс | [load_test.py](experiments/load_test.py) |
+| Сенімділік | сервер өшірулі кезде 366 сессия буферде сақталды, қайта жібергенде қайталанған жол пайда болмады | [offline_test.py](experiments/offline_test.py) |
+
 ## Курстық жоба (ЕГЖ): «Талаптан прототипке дейін»
 
 ActivityMind — жеке өнімділікті бақылау веб-платформасы: тапсырмалар, фокус-таймер, әдеттер,
@@ -130,6 +142,7 @@ Python Desktop Agent (Windows, SQLite буфер), Python AI Analyzer (Flask, pa
 | `code/Recommendations/` | SOLID түзетуі: Strategy үлгісінің PHP қаңқасы + unit-тест |
 | `usability_form.docx` | Юзабилити-тест бланкі (2 қатысушы: бақылаушы парағы + SUS) |
 | `ActivityMind.cmd` | Қосымшаны бір рет басып іске қосу (`-wifi` — Wi-Fi желісі үшін, `-stop` — тоқтату) |
+| `experiments/` | Дипломдық жобаның өлшеу скрипттері ([README](experiments/README.md)) |
 | `src/` | Қосымшаның коды: Laravel веб-платформасы, `ai-module/`, `desktop-agent/`, `docs/` ([README](src/README.md)) |
 
 ### ЕГЖ диаграммалары
